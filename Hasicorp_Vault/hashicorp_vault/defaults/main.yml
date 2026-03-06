@@ -1,0 +1,22 @@
+# defaults file for hashicorp_vault
+---
+# Configuration for vault.hcl
+vault_storage_path: "/opt/vault/data"
+vault_listen_address: "0.0.0.0"
+vault_tls_disable: "true" # Change to "false" for production
+vault_ui: "true"
+
+# Repository settings
+#hashicorp_gpg_url: "https://rpm.releases.hashicorp.com/gpg"
+#hashicorp_repo_url: "https://rpm.releases.hashicorp.com/fedora/$releasever/$basearch/stable"
+
+# Repository settings
+#hashicorp_gpg_url: "https://rpm.releases.hashicorp.com/gpg"
+# Use RHEL path for Amazon Linux compatibility
+#hashicorp_repo_url: "https://rpm.releases.hashicorp.com/RHEL/$releasever/$basearch/stable"
+
+# HashiCorp repository configuration
+hashicorp_gpg_url: "https://rpm.releases.hashicorp.com/gpg"
+
+# Works for RHEL / CentOS / Amazon Linux
+hashicorp_repo_url: "https://rpm.releases.hashicorp.com/$releasever/$basearch/stable"

@@ -1,0 +1,16 @@
+---
+- name: Install Debian dependencies
+  apt:
+    name: ["gpg", "software-properties-common", "curl"]
+    state: present
+    update_cache: yes
+
+- name: Add HashiCorp GPG key (Debian)
+  apt_key:
+    url: https://apt.releases.hashicorp.com/gpg
+    state: present
+
+- name: Add HashiCorp Repository (Debian)
+  apt_repository:
+    repo: "deb [arch=amd64] https://apt.releases.hashicorp.com {{ ansible_distribution_release }} main"
+    state: present

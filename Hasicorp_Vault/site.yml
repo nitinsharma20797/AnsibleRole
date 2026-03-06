@@ -1,0 +1,6 @@
+---
+- name: Install HashiCorp Vault on All Nodes
+  hosts: all
+  become: yes
+  roles:
+    - hashicorp_vault

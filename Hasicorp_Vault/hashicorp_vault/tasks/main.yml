@@ -1,0 +1,43 @@
+---
+- name: Setup Amazon Linux
+  include_tasks: setup-amazon.yml
+  when: ansible_distribution == "Amazon"
+
+- name: Setup Debian
+  include_tasks: setup-Debian.yml
+  when: ansible_os_family == "Debian"
+
+- name: Setup RedHat
+  include_tasks: setup-RedHat.yml
+  when: ansible_os_family == "RedHat" and ansible_distribution != "Amazon"
+- name: Install Vault package
+  package:
+    name: vault
+    state: present
+
+- name: Ensure Vault data directory exists
+  file:
+    path: "{{ vault_storage_path }}"
+    state: directory
+    owner: vault
+    group: vault
+    mode: '0750'
+    recurse: yes
+
+- name: Deploy Vault configuration template
+  template:
+    src: vault.hcl.j2
+    dest: /etc/vault.d/vault.hcl
+    owner: vault
+    group: vault
+    mode: '0640'
+
+- name: Force systemd to reload config files
+  systemd:
+    daemon_reload: yes
+
+- name: Start and Enable Vault Service
+  systemd:
+    name: vault
+    enabled: yes
+    state: restarted

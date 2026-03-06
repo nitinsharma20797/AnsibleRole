@@ -1,0 +1,17 @@
+---
+- name: Configure HashiCorp repo for Amazon Linux 2023
+  copy:
+    dest: /etc/yum.repos.d/hashicorp.repo
+    content: |
+      [hashicorp]
+      name=HashiCorp Stable - RHEL9
+      baseurl=https://rpm.releases.hashicorp.com/RHEL/9/$basearch/stable
+      enabled=1
+      gpgcheck=1
+      gpgkey=https://rpm.releases.hashicorp.com/gpg
+
+- name: Clean dnf cache
+  command: dnf clean all
+
+- name: Update dnf cache
+  command: dnf makecache
