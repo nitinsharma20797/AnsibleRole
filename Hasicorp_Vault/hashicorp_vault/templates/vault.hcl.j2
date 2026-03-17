@@ -1,16 +1,31 @@
-# Disable memory locking (Required for many cloud environments)
-disable_mlock = true
+# /etc/vault.d/vault.hcl.j2
 
-storage "file" {
-  path = "{{ vault_storage_path }}"
+cluster_name = "vault-prod"
+
+storage "raft" {
+  path    = "{{ vault_storage_path }}"
+  node_id = "{{ inventory_hostname }}"
+
+  retry_join {
+    auto_join = "provider=aws region=us-east-1 tag_key=vault-cluster-id tag_value=vault-prod"
+    auto_join_scheme = "http"
+  }
+}
+
+# Add the AWS KMS Seal configuration here
+seal "awskms" {
+  region     = "us-east-1"
+  kms_key_id = "arn:aws:kms:us-east-1:614006038599:key/b77cbfd5-d9bd-4b3d-9189-9385306f1a7e" # Replace with your Key ID or ARN
 }
 
 listener "tcp" {
-  address     = "{{ vault_listen_address }}:8200"
-  tls_disable = "{{ vault_tls_disable | lower }}"
+  address         = "0.0.0.0:8200"
+  cluster_address = "0.0.0.0:8201"
+  tls_disable     = 1
 }
 
-# API advertisement
-api_addr = "http://{{ ansible_default_ipv4.address }}:8200"
-cluster_addr = "https://{{ ansible_default_ipv4.address }}:8201"
-ui = {{ vault_ui | lower }}
+api_addr     = "http://{{ ansible_host }}:8200"
+cluster_addr = "http://{{ ansible_default_ipv4.address }}:8201"
+
+ui = true
+disable_mlock = true
