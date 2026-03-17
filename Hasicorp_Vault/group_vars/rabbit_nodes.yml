@@ -3,3 +3,4 @@ vault_storage_path: "/opt/vault/data"
 vault_listen_address: "0.0.0.0"
 vault_tls_disable: "true"
 vault_ui: "true"
+aws_region: "us-east-1" # Change to your actual region

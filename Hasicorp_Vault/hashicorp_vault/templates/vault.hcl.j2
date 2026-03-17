@@ -1,16 +1,26 @@
-# Disable memory locking (Required for many cloud environments)
-disable_mlock = true
+storage "raft" {
+  path    = "{{ vault_storage_path }}"
+  node_id = "{{ inventory_hostname }}"
 
-storage "file" {
-  path = "{{ vault_storage_path }}"
+  # AWS Cloud Auto-Discovery
+  retry_join {
+    auto_join = "provider=aws region={{ aws_region }} tag_key=vault-cluster-id tag_value=vault-prod"
+    auto_join_scheme = "http"
+  }
 }
 
 listener "tcp" {
-  address     = "{{ vault_listen_address }}:8200"
-  tls_disable = "{{ vault_tls_disable | lower }}"
+  address         = "0.0.0.0:8200"
+  cluster_address = "0.0.0.0:8201"
+  tls_disable     = 1
 }
 
-# API advertisement
-api_addr = "http://{{ ansible_default_ipv4.address }}:8200"
-cluster_addr = "https://{{ ansible_default_ipv4.address }}:8201"
-ui = {{ vault_ui | lower }}
+# API address stays public for your access
+api_addr     = "http://{{ ansible_host }}:8200"
+
+# Best Practice: Use the internal private IP for cluster communication
+# This prevents data from traveling over the public internet
+cluster_addr = "http://{{ ansible_default_ipv4.address }}:8201"
+
+ui = true
+disable_mlock = true
